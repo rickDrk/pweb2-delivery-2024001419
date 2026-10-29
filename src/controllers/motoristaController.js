@@ -1,26 +1,63 @@
-async function executar(res, fn) {
-  try {
-    return await fn();
-  } catch (erro) {
-    const status = erro.status ?? 500;
-    return res.status(status).json({ erro: erro.message || 'erro interno' });
-  }
-}
+import { validationResult } from 'express-validator';
 
 export function criarMotoristaController(service) {
-  return (req, res) => executar(res, async () => res.status(201).json(await service.criar(req.body ?? {})));
+  return async (req, res, next) => {
+    const validacao = validationResult(req);
+
+    if (!validacao.isEmpty()) {
+      const erros = [];
+
+      for (const erro of validacao.array()) {
+        erros.push(erro.msg);
+      }
+
+      return res.status(400).render('motoristas/form', {
+        titulo: 'Novo Motorista',
+        dados: req.body,
+        erros
+      });
+    }
+
+    try {
+      await service.criar(req.body);
+
+      req.flash('sucesso', 'Motorista cadastrado com sucesso!');
+      res.redirect('/motoristas');
+    } catch (erro) {
+      if (erro.status && erro.status < 500) {
+        return res.status(erro.status).render('motoristas/form', {
+          titulo: 'Novo Motorista',
+          dados: req.body,
+          erros: [erro.message]
+        });
+      }
+
+      next(erro);
+    }
+  };
+}
+
+export function novoMotoristaController() {
+  return (req, res) => {
+    res.render('motoristas/form', {
+      titulo: 'Novo Motorista',
+      dados: {},
+      erros: []
+    });
+  };
 }
 
 export function listarMotoristasController(service) {
-  return (req, res) => executar(res, async () => res.json(await service.listar()));
-}
+  return async (req, res, next) => {
+    try {
+      const motoristas = await service.listar();
 
-export function buscarMotoristaController(service) {
-  return (req, res) => executar(res, async () => res.json(await service.buscarPorId(req.params.id)));
-}
-
-export function listarEntregasMotoristaController(service) {
-  return (req, res) => executar(res, async () => res.json(
-    await service.entregas(req.params.id, req.query.status)
-  ));
+      res.render('motoristas/index', {
+        titulo: 'Motoristas',
+        motoristas
+      });
+    } catch (erro) {
+      next(erro);
+    }
+  };
 }
