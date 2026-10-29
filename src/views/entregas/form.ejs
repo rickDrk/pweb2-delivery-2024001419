@@ -1,0 +1,45 @@
+<h1>Nova Entrega</h1>
+
+<% if (erros.length > 0) { %>
+  <div class="erro">
+    <h3>Verifique os campos:</h3>
+
+    <ul>
+      <% for (const erro of erros) { %>
+        <li><%= erro %></li>
+      <% } %>
+    </ul>
+  </div>
+<% } %>
+
+<form method="POST" action="/entregas">
+  <label for="descricao">Descrição:</label>
+  <input
+    type="text"
+    id="descricao"
+    name="descricao"
+    value="<%= dados.descricao || '' %>"
+    required
+  >
+
+  <label for="origem">Origem:</label>
+  <input
+    type="text"
+    id="origem"
+    name="origem"
+    value="<%= dados.origem || '' %>"
+    required
+  >
+
+  <label for="destino">Destino:</label>
+  <input
+    type="text"
+    id="destino"
+    name="destino"
+    value="<%= dados.destino || '' %>"
+    required
+  >
+
+  <button type="submit">Cadastrar Entrega</button>
+  <a href="/entregas">Voltar</a>
+</form>

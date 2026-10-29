@@ -1,0 +1,85 @@
+<h1>Detalhes da Entrega</h1>
+
+<p><strong>ID:</strong> <%= entrega.id %></p>
+<p><strong>Descrição:</strong> <%= entrega.descricao %></p>
+<p><strong>Origem:</strong> <%= entrega.origem %></p>
+<p><strong>Destino:</strong> <%= entrega.destino %></p>
+
+<p>
+  <strong>Status:</strong>
+  <span class="badge"><%= entrega.status %></span>
+</p>
+
+<h2>Ações</h2>
+
+<div class="acoes">
+  <% if (entrega.status === 'CRIADA' || entrega.status === 'EM_TRANSITO') { %>
+    <form
+      method="POST"
+      action="/entregas/<%= entrega.id %>/avancar?_method=PATCH"
+    >
+      <button type="submit">Avançar Status</button>
+    </form>
+
+    <form
+      method="POST"
+      action="/entregas/<%= entrega.id %>/cancelar?_method=PATCH"
+    >
+      <button type="submit">Cancelar Entrega</button>
+    </form>
+  <% } %>
+</div>
+
+<% if (entrega.status === 'CRIADA') { %>
+  <h2>Atribuir Motorista</h2>
+
+  <form
+    method="POST"
+    action="/entregas/<%= entrega.id %>/atribuir?_method=PATCH"
+  >
+    <label for="motoristaId">Motorista:</label>
+
+    <select name="motoristaId" id="motoristaId" required>
+      <option value="">Selecione um motorista</option>
+
+      <% for (const motorista of motoristas) { %>
+        <% if (motorista.status === 'ATIVO') { %>
+          <option
+            value="<%= motorista.id %>"
+            <%= entrega.motoristaId === motorista.id ? 'selected' : '' %>
+          >
+            <%= motorista.nome %>
+          </option>
+        <% } %>
+      <% } %>
+    </select>
+
+    <button type="submit">Atribuir Motorista</button>
+  </form>
+<% } %>
+
+<h2>Histórico</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th>Status</th>
+      <th>Evento</th>
+      <th>Data</th>
+    </tr>
+  </thead>
+
+  <tbody>
+    <% for (const evento of entrega.historico) { %>
+      <tr>
+        <td><%= evento.status %></td>
+        <td><%= evento.evento %></td>
+        <td>
+          <%= new Date(evento.data).toLocaleString('pt-BR') %>
+        </td>
+      </tr>
+    <% } %>
+  </tbody>
+</table>
+
+<p><a href="/entregas">Voltar para Entregas</a></p>

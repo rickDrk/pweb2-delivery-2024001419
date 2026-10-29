@@ -1,0 +1,35 @@
+<h1>Motoristas</h1>
+
+<p>
+  <a class="botao" href="/motoristas/novo">
+    Novo Motorista
+  </a>
+</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>ID</th>
+      <th>Nome</th>
+      <th>CPF</th>
+      <th>Status</th>
+    </tr>
+  </thead>
+
+  <tbody>
+    <% for (const motorista of motoristas) { %>
+      <tr>
+        <td><%= motorista.id %></td>
+        <td><%= motorista.nome %></td>
+        <td><%= motorista.cpf %></td>
+        <td>
+          <span class="badge"><%= motorista.status %></span>
+        </td>
+      </tr>
+    <% } %>
+  </tbody>
+</table>
+
+<% if (motoristas.length === 0) { %>
+  <p>Nenhum motorista cadastrado.</p>
+<% } %>

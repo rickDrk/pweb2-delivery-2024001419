@@ -1,0 +1,38 @@
+<h1>Novo Motorista</h1>
+
+<% if (erros.length > 0) { %>
+  <div class="erro">
+    <h3>Verifique os campos:</h3>
+
+    <ul>
+      <% for (const erro of erros) { %>
+        <li><%= erro %></li>
+      <% } %>
+    </ul>
+  </div>
+<% } %>
+
+<form method="POST" action="/motoristas">
+  <label for="nome">Nome:</label>
+
+  <input
+    type="text"
+    id="nome"
+    name="nome"
+    value="<%= dados.nome || '' %>"
+    required
+  >
+
+  <label for="cpf">CPF:</label>
+
+  <input
+    type="text"
+    id="cpf"
+    name="cpf"
+    value="<%= dados.cpf || '' %>"
+    required
+  >
+
+  <button type="submit">Cadastrar Motorista</button>
+  <a href="/motoristas">Voltar</a>
+</form>

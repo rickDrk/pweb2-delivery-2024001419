@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+
+  <title><%= titulo %> - Delivery Tracker</title>
+
+  <style>
+    
+body {
+  font-family: Arial, sans-serif;
+  margin: 0;
+  background-color: white;
+  color: black;
+}
+
+nav {
+  background-color: #2F9E41;
+  padding: 15px;
+}
+
+nav a {
+  color: white;
+  text-decoration: none;
+  margin-right: 20px;
+}
+
+nav a:hover {
+  text-decoration: underline;
+}
+
+main {
+  max-width: 900px;
+  margin: 30px auto;
+  padding: 20px;
+  background-color: white;
+}
+
+h1, h2 {
+  margin-top: 20px;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 15px;
+}
+
+th, td {
+  border: 1px solid gray;
+  padding: 10px;
+  text-align: left;
+}
+
+th {
+  background-color: white;
+}
+
+input, select {
+  display: block;
+  width: 100%;
+  padding: 8px;
+  margin: 5px 0 15px;
+  box-sizing: border-box;
+}
+
+button, .botao {
+  display: inline-block;
+  padding: 8px 12px;
+  background-color: #2F9E41;
+  color: white;
+  border: none;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+button:hover, .botao:hover {
+  background-color: #2F9E41;
+}
+
+.sucesso {
+  color: green;
+}
+
+.erro {
+  color: red;
+}
+
+.badge {
+  background-color: white;
+  padding: 4px 8px;
+}
+
+.acoes {
+  display: flex;
+  gap: 10px;
+  margin: 15px 0;
+  flex-wrap: wrap;
+}
+
+.acoes form {
+  margin: 0;
+}
+  </style>
+</head>
+
+<body>
+  <%- include('../partials/navbar') %>
+
+  <main>
+    <%- include('../partials/flash') %>
+
+    <%- body %>
+  </main>
+</body>
+</html>
