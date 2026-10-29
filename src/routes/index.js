@@ -1,29 +1,27 @@
 import express from 'express';
+import { body } from 'express-validator';
 import { EntregaRepository } from '../repositories/entregaRepository.js';
 import { MotoristaRepository } from '../repositories/motoristaRepository.js';
 import { EntregaService } from '../services/entregaService.js';
 import { MotoristaService } from '../services/motoristaService.js';
 import {
   criarEntregaController,
+  novaEntregaController,
   listarEntregasController,
   buscarEntregaController,
-  atualizarEntregaController,
   avancarEntregaController,
   cancelarEntregaController,
-  historicoEntregaController,
   atribuirMotoristaController,
-  removerEntregaController,
 } from '../controllers/entregaController.js';
 import {
   criarMotoristaController,
   listarMotoristasController,
-  buscarMotoristaController,
-  listarEntregasMotoristaController,
+  novoMotoristaController,
 } from '../controllers/motoristaController.js';
 
 /**
  * Composition root
- * Os repositories Prisma são criados/injetados em um único ponto.
+ * 
  */
 export function criarRotas() {
   const router = express.Router();
@@ -32,21 +30,33 @@ export function criarRotas() {
   const entregaService = new EntregaService(entregaRepository, motoristaRepository);
   const motoristaService = new MotoristaService(motoristaRepository, entregaRepository);
 
-  router.post('/entregas', criarEntregaController(entregaService));
-  router.get('/entregas', listarEntregasController(entregaService));
-  router.get('/entregas/:id', buscarEntregaController(entregaService));
-  router.put('/entregas/:id', atualizarEntregaController(entregaService));
-  router.patch('/entregas/:id', atualizarEntregaController(entregaService));
-  router.patch('/entregas/:id/avancar', avancarEntregaController(entregaService));
-  router.patch('/entregas/:id/cancelar', cancelarEntregaController(entregaService));
-  router.patch('/entregas/:id/atribuir', atribuirMotoristaController(entregaService));
-  router.get('/entregas/:id/historico', historicoEntregaController(entregaService));
-  router.delete('/entregas/:id', removerEntregaController(entregaService));
+  //validação com o express-validaiton
 
-  router.post('/motoristas', criarMotoristaController(motoristaService));
-  router.get('/motoristas', listarMotoristasController(motoristaService));
-  router.get('/motoristas/:id', buscarMotoristaController(motoristaService));
-  router.get('/motoristas/:id/entregas', listarEntregasMotoristaController(motoristaService));
+  const validarEntrega = [
+    body('descricao').trim().notEmpty()
+      .withMessage('Descrição é obrigatória'),
+    body('origem').trim().notEmpty()
+      .withMessage('Origem é obrigatória'),
+    body('destino').trim().notEmpty()
+      .withMessage('Destino é obrigatório')
+  ];
+  const validarMotorista = [
+    body('nome').trim().notEmpty()
+      .withMessage('Nome é obrigatório'),
+    body('cpf').trim().notEmpty()
+      .withMessage('CPF é obrigatório')
+  ];
+
+  router.get('/entregas', listarEntregasController(entregaService));
+  router.get('/entregas/nova', novaEntregaController());
+  router.post('/entregas',validarEntrega,criarEntregaController(entregaService));
+  router.get('/entregas/:id',buscarEntregaController(entregaService, motoristaService));
+  router.patch('/entregas/:id/avancar',avancarEntregaController(entregaService));
+  router.patch('/entregas/:id/cancelar',cancelarEntregaController(entregaService));
+  router.patch('/entregas/:id/atribuir',atribuirMotoristaController(entregaService));
+  router.get('/motoristas',listarMotoristasController(motoristaService));
+  router.get('/motoristas/novo',novoMotoristaController());
+  router.post('/motoristas',validarMotorista,criarMotoristaController(motoristaService));
 
   return router;
 }
