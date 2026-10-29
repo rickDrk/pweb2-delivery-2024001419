@@ -1,49 +1,132 @@
-async function executar(res, fn) {
-  try {
-    return await fn();
-  } catch (erro) {
-    const status = erro.status ?? 500;
-    return res.status(status).json({ erro: erro.message || 'erro interno' });
-  }
-}
+import { validationResult } from 'express-validator';
 
-export function criarEntregaController(service) {
-  return (req, res) => executar(res, async () => res.status(201).json(await service.criar(req.body ?? {})));
+export function novaEntregaController() {
+  return (req, res) => {
+    res.render('entregas/form', {
+      titulo: 'Nova Entrega',
+      dados: {},
+      erros: []
+    });
+  };
 }
 
 export function listarEntregasController(service) {
-  return (req, res) => executar(res, async () => res.json(await service.listar(req.query.status)));
+  return async (req, res, next) => {
+    try {
+      const entregas = await service.listar(req.query.status);
+
+      res.render('entregas/index', {
+        titulo: 'Entregas',
+        entregas,
+        statusSelecionado: req.query.status || ''
+      });
+    } catch (erro) {
+      next(erro);
+    }
+  };
+}
+export function criarEntregaController(service) {
+  return async (req, res, next) => {
+    const erros = validationResult(req);
+
+    if (!erros.isEmpty()) {
+      return res.status(400).render('entregas/form', {
+        titulo: 'Nova Entrega',
+        dados: req.body,
+        erros: erros.array().map(erro => erro.msg)
+      });
+    }
+
+    try {
+      const entrega = await service.criar(req.body);
+
+      req.flash('sucesso', 'Entrega criada com sucesso!');
+      return res.redirect(`/entregas/${entrega.id}`);
+    } catch (erro) {
+      if (erro.status && erro.status < 500) {
+        return res.status(erro.status).render('entregas/form', {
+          titulo: 'Nova Entrega',
+          dados: req.body,
+          erros: [erro.message]
+        });
+      }
+
+      next(erro);
+    }
+  };
 }
 
-export function buscarEntregaController(service) {
-  return (req, res) => executar(res, async () => res.json(await service.buscarPorId(req.params.id)));
-}
+export function buscarEntregaController(service, motoristaService) {
+  return async (req, res, next) => {
+    try {
+      const entrega = await service.buscarPorId(req.params.id);
+      const motoristas = await motoristaService.listar();
 
-export function atualizarEntregaController(service) {
-  return (req, res) => executar(res, async () => res.json(await service.atualizar(req.params.id, req.body ?? {})));
+      res.render('entregas/detalhe', {
+        titulo: 'Detalhes da Entrega',
+        entrega,
+        motoristas
+      });
+    } catch (erro) {
+      next(erro);
+    }
+  };
 }
 
 export function avancarEntregaController(service) {
-  return (req, res) => executar(res, async () => res.json(await service.avancar(req.params.id)));
+  return async (req, res, next) => {
+    try {
+      await service.avancar(req.params.id);
+
+      req.flash('sucesso', 'Status atualizado com sucesso!');
+      res.redirect(`/entregas/${req.params.id}`);
+    } catch (erro) {
+      if (erro.status && erro.status < 500) {
+        req.flash('erro', erro.message);
+        return res.redirect(`/entregas/${req.params.id}`);
+      }
+
+      next(erro);
+    }
+  };
 }
 
 export function cancelarEntregaController(service) {
-  return (req, res) => executar(res, async () => res.json(await service.cancelar(req.params.id)));
-}
+  return async (req, res, next) => {
+    try {
+      await service.cancelar(req.params.id);
 
-export function historicoEntregaController(service) {
-  return (req, res) => executar(res, async () => res.json(await service.historico(req.params.id)));
+      req.flash('sucesso', 'Entrega cancelada com sucesso!');
+      res.redirect(`/entregas/${req.params.id}`);
+    } catch (erro) {
+      if (erro.status && erro.status < 500) {
+        req.flash('erro', erro.message);
+        return res.redirect(`/entregas/${req.params.id}`);
+      }
+
+      next(erro);
+    }
+  };
 }
 
 export function atribuirMotoristaController(service) {
-  return (req, res) => executar(res, async () => res.json(
-    await service.atribuirMotorista(req.params.id, req.body?.motoristaId)
-  ));
+  return async (req, res, next) => {
+    try {
+      await service.atribuirMotorista(
+        req.params.id,
+        req.body.motoristaId
+      );
+
+      req.flash('sucesso', 'Motorista atribuído com sucesso!');
+      res.redirect(`/entregas/${req.params.id}`);
+    } catch (erro) {
+      if (erro.status && erro.status < 500) {
+        req.flash('erro', erro.message);
+        return res.redirect(`/entregas/${req.params.id}`);
+      }
+
+      next(erro);
+    }
+  };
 }
 
-export function removerEntregaController(service) {
-  return (req, res) => executar(res, async () => {
-    await service.remover(req.params.id);
-    return res.status(204).send();
-  });
-}
