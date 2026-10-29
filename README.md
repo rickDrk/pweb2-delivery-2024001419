@@ -59,6 +59,16 @@ Os Services e Controllers mantêm as regras e o contrato da API. O acesso ao Pri
 - Execução: `npm start`, respeita `process.env.PORT`, branch `main`.
 - Banco: `DATABASE_URL="file:./dev.db"`.
 
+## Interface Web
+
+- A interface utiliza EJS para renderizar páginas HTML no servidor, com formulários, tabelas e mensagens de validação.
+
+- As operações de cadastro e alteração utilizam o padrão Post-Redirect-Get (PRG), com mensagens flash para informar o resultado das ações.
+
+### Tela de entregas
+
+![Listagem entregas](docs/docsentregas.png)
+
 ## Persistência
 
 O schema está em `prisma/schema.prisma` e a migration inicial em `prisma/migrations/`. O arquivo `prisma/dev.db` é gerado localmente e não deve ser versionado.
